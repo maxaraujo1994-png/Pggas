@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Paraíso Gás & Água - Espacial</title>
+    <style>
+        :root {
+            --paraiso-primary: #c5a059; 
+            --paraiso-glow: rgba(197, 160, 89, 0.4);
+            /* Variáveis de Gradientes Dinâmicos */
+            --bg-nebula: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            --bg-deep-space: radial-gradient(circle at center, #0B0B0B 0%, #000000 100%);
+            --bg-galaxy: radial-gradient(ellipse at top, #081221 0%, #03060a 100%);
+            --bg-supernova: radial-gradient(circle at 50% 50%, #1a1025 0%, #050505 100%);
+            
+            --povo-primary: #00ff88; 
+            --povo-glow: rgba(0, 255, 136, 0.5);
+            --povo-bg: radial-gradient(ellipse at top, #08201D 0%, #000000 100%);
+            
+            --primary: var(--paraiso-primary);
+            --glow: var(--paraiso-glow);
+            --current-bg: var(--bg-nebula);
+        }
+
+        /* Transição Suave de Fundo em todo o site */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease; }
+        
+        body, html { 
+            height: 100%; width: 100%; display: flex; justify-content: center; align-items: center; 
+            background: var(--current-bg); background-attachment: fixed; overflow: hidden; 
+            position: relative;
+        }
+
+        /* FUNDO DE ESTRELAS */
+        #stars-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0.5; animation: twinkle var(--duration) infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* SPLASH SCREEN */
+        #splash-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 10000; transition: opacity 0.8s ease-out; 
+        }
+        .splash-logo { 
+            width: 200px; height: auto; 
+            animation: space-intro 2.2s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+        }
+        @keyframes space-intro {
+            0% { transform: scale(0.5); opacity: 0; filter: blur(10px); }
+            100% { transform: scale(1.1); opacity: 1; filter: blur(0); }
+        }
+
+        /* ALERTAS */
+        #temp-alert {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(10, 15, 30, 0.95); padding: 25px; border-radius: 20px;
+            font-weight: 900; font-size: 1.1rem; z-index: 30000; text-transform: uppercase;
+            text-align: center; width: 85%; max-width: 300px; opacity: 0; pointer-events: none;
+            box-shadow: 0 0 50px rgba(0,0,0,1), 0 0 20px var(--glow); line-height: 1.4;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid var(--glow);
+        }
+        #temp-alert.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+        .alert-closed { color: #ff4444; border: 2px solid #ff4444; }
+        .alert-open { color: #00ff88; border: 2px solid #00ff88; }
+
+        .business-hours { position: absolute; top: 10px; width: 100%; text-align: center; color: var(--primary); font-size: 0.6rem; text-transform: uppercase; font-weight: 700; z-index: 50; }
+        
+        .header-info-bar { 
+            position: absolute; top: 28px; width: 100%; max-width: 360px; 
+            display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 50; 
+        }
+        .status-container { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-online { background: #00ff88; box-shadow: 0 0 10px #00ff88; animation: pulse-status 2s infinite; }
+        .dot-offline { background: #ff4444; }
+        #digital-clock { color: #fff; font-family: 'Courier New', monospace; font-size: 0.85rem; font-weight: 900; text-shadow: 0 0 10px var(--glow); }
+
+        /* CONTAINER PRINCIPAL */
+        .container { 
+            width: 360px; max-height: 85vh; 
+            background: rgba(15, 20, 35, 0.7); 
+            border-radius: 30px; 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8); 
+            display: flex; flex-direction: column; overflow: hidden; z-index: 10; position: relative;
+            backdrop-filter: blur(20px); margin-top: 75px; 
+            animation: float-effect 6s ease-in-out infinite;
+        }
+        @keyframes float-effect {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(0.5deg); }
+        }
+
+        header { padding: 15px 10px 5px; text-align: center; }
+        header h1 { color: #fff; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 3px; font-weight: 900; text-shadow: 0 0 10px var(--glow); }
+
+        .nav-menu { display: flex; justify-content: space-around; padding: 10px; background: rgba(255,255,255,0.05); margin: 5px 15px; border-radius: 15px; gap: 5px; }
+        .nav-btn { flex: 1; padding: 8px; border: none; border-radius: 10px; background: rgba(255,255,255,0.1); color: #fff; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+        .nav-btn.active { background: var(--primary); color: #000; box-shadow: 0 0 15px var(--glow); }
+
+        .promo-banner { background: rgba(0,0,0,0.3); border-top: 1px solid var(--paraiso-glow); border-bottom: 1px solid var(--paraiso-glow); padding: 8px 0; overflow: hidden; white-space: nowrap; }
+        .promo-text { display: inline-block; color: #fff; font-size: 0.75rem; font-weight: 800; animation: marquee 15s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        .content { padding: 10px 20px 20px; overflow-y: auto; flex: 1; }
+        .product-display { text-align: center; margin-bottom: 10px; }
+        .gas-img { width: 80px; filter: drop-shadow(0 0 20px var(--glow)); transition: transform 0.5s ease; }
+        .gas-img:hover { transform: scale(1.1) rotate(5deg); }
+
+        .price-main { font-size: 2.1rem; font-weight: 900; color: #fff; display: block; }
+        .price-label { color: var(--primary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+
+        .form-section { display: grid; gap: 8px; }
+        input, select { width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; outline: none; font-size: 16px; }
+        
+        .qty-container {
+            display: flex; flex-direction: column; gap: 5px;
+            background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 100%; overflow: hidden;
+        }
+        .qty-label { color: var(--primary); font-size: 0.65rem; font-weight: 900; text-transform: uppercase; margin-left: 5px; }
+        .qty-scroll {
+            display: flex; overflow-x: auto; gap: 10px; padding: 5px 2px;
+            scroll-snap-type: x mandatory; scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .qty-scroll::-webkit-scrollbar { display: none; }
+        
+        .qty-btn {
+            min-width: 45px; height: 45px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.1); color: #fff; font-weight: 900; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center; scroll-snap-align: start;
+            flex-shrink: 0; cursor: pointer;
+        }
+        .qty-btn.selected {
+            background: var(--primary); color: #000; border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        #btn-action { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 15px; font-weight: 900; text-transform: uppercase; font-size: 1rem; box-shadow: 0 0 20px var(--glow); cursor: pointer; }
+
+        .modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); z-index: 11000; display: none; 
+            padding: 40px 25px; color: white; backdrop-filter: blur(20px); 
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .close-modal { 
+            position: fixed; top: 20px; right: 20px; width: 45px; height: 45px; 
+            background: var(--primary); color: #000; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; cursor: pointer; box-shadow: 0 0 15px var(--glow);
+        }
+        .cart-item { 
+            background: rgba(255,255,255,0.05); border-radius: 15px; padding: 15px; 
+            margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px;
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .cart-item-header { display: flex; justify-content: space-between; align-items: center; }
+
+        #modal-regras { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 12000; display: none; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(10px); }
+        .alert-box { background: #0a0f14; border: 2px solid var(--povo-primary); border-radius: 25px; padding: 30px 20px; max-width: 330px; position: relative; box-shadow: 0 0 30px var(--povo-glow); }
+        .btn-close-alert { position: absolute; top: 10px; right: 15px; color: #fff; font-size: 24px; cursor: pointer; }
+        .alert-title { color: var(--povo-primary); font-weight: 900; text-align: center; margin-bottom: 15px; }
+        .alert-body { color: #fff; font-size: 0.85rem; line-height: 1.6; }
+
+        /* --- BOTÃO FLUTUANTE SEM BRILHO --- */
+        @keyframes float-povo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .area-flutuante { 
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000; 
+            animation: float-povo 5s ease-in-out infinite; 
+        }
+        .btn-povo-toggle { cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+        
+        .circular-text { 
+            position: absolute; width: 120px; height: 120px; 
+            animation: rotateText 10s linear infinite; 
+            top: 50%; left: 50%; transform: translate(-50%, -50%); 
+        }
+        @keyframes rotateText { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        
+        .inner-circle { 
+            width: 80px; height: 80px; background: white; 
+            border: 3px solid var(--paraiso-primary); 
+            border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; overflow: hidden; position: relative; z-index: 2;
+        }
+        .inner-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .btn-voltar-flutuante { background: var(--povo-primary); color: #000; padding: 15px 30px; border-radius: 40px; font-weight: 900; border: none; box-shadow: 0 0 20px var(--povo-glow); cursor: pointer; }
+
+        .hidden { display: none !important; }
+        footer { text-align: center; font-size: 0.6rem; color: #777; padding: 10px; z-index: 10; position: relative; }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+    <div id="temp-alert"></div>
+
+    <div id="splash-screen">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgthtsnxKkkdAuYmo_PFu2bQmxJdlEbiCdxv8WtEUyiDTMDl4xBKYn3D_fy253RSw6OXlvFuOmaGjbxArgaoQbFP2iiXGdZQ2FVs2piZWG_l_GRLzSG3Gox7EYkt2WMh_2WWvkCkN2kRkj4Yra40bDzwN_Kdua4owbA7ebbhMMR0xbQiaipBcQaCSP1Ihw/s2588/Design%20sem%20nome.png" class="splash-logo"> 
+    </div>
+
+    <div id="modal-regras">
+        <div class="alert-box">
+            <span class="btn-close-alert" onclick="fecharAlerta()">×</span>
+            <div class="alert-title">REGRAS GÁS DO POVO</div>
+            <div class="alert-body">
+                • Fazemos a análise através do cpf.<br>
+                • É importante que você coloque seus dados corretos.<br>
+                • Taxa de entrega Pix/Dinheiro: R$ 20,00.<br>
+                • Taxa de entrega Cartão: R$ 25,00.<br>
+                • <b>A retirada não precisa pagar a taxa.</b><br>
+                • Após enviar aguarde o atendente colocar seu cpf na máquina.<br>
+                • Assim que cair o código você nos envia no WhatsApp.
+            </div>
+        </div>
+    </div>
+
+    <div class="business-hours">Seg-Sex: 07h às 21h | Sáb: 07h às 20h | Dom: 07h às 13h</div>
+    
+    <div class="header-info-bar">
+        <div class="status-container">
+            <div id="status-dot" class="status-dot"></div>
+            <span id="status-text">...</span>
+        </div>
+        <div id="digital-clock">⏰ 00:00:00</div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+        <div class="close-modal" onclick="fecharCarrinho()">×</div>
+        <h2 style="text-align:center; color:var(--primary); margin-bottom: 10px;">SEU PEDIDO</h2>
+        <div id="cart-items-container" style="overflow-y:auto; max-height:60vh; padding: 10px 0;"></div>
+        <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+            <div style="display:flex; justify-content:space-between; font-weight:900; font-size: 1.2rem;">
+                <span>TOTAL</span> 
+                <span id="summary-total-val" style="color:var(--primary)">R$ 0,00</span>
+            </div>
+        </div>
+        <button onclick="fecharCarrinho()" style="width:100%; padding:15px; background:rgba(255,255,255,0.1); color:#fff; border:none; border-radius:15px; margin-top:15px; font-weight:900; cursor:pointer;">+ ADICIONAR OUTROS ITENS</button>
+        <button onclick="enviarParaWhatsApp()" style="width:100%; padding:15px; background:var(--primary); color:#000; border:none; border-radius:15px; margin-top:10px; font-weight:900; box-shadow: 0 0 20px var(--glow); cursor:pointer;">FINALIZAR PEDIDO NO WHATSAPP</button>
+    </div>
+
+    <div class="container" id="main-card">
+        <header>
+            <h1 id="main-title">Paraíso Gás</h1>
+            <div id="nav-paraiso" class="nav-menu">
+                <button class="nav-btn active" onclick="setCategoria('p13')">Gás P13</button>
+                <button class="nav-btn" onclick="setCategoria('vasilhame')">Vasilhame</button>
+                <button class="nav-btn" onclick="setCategoria('agua')">Água</button>
+            </div>
+        </header>
+
+        <div class="promo-banner" id="banner">
+            <div class="promo-text">🔥 DESCONTO ESPECIAL: R$ 8,00 OFF NO PIX/DINHEIRO E R$ 3,00 OFF NO CARTÃO! 🔥</div>
+        </div>
+
+        <div class="content">
+            <div class="product-display">
+                <img id="prod-img" src="https://i.ibb.co/L9hV1pQ/gas-cylinder.png" class="gas-img"> 
+                <div class="price-box">
+                    <span id="display-val" class="price-main">R$ 132,00</span>
+                    <span id="display-label" class="price-label">Valor Normal: R$ 140,00</span>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <select id="select-tipo" class="hidden" onchange="atualizarDisplayProduto()"></select>
+                
+                <input type="text" id="nome" placeholder="Seu Nome">
+                <input type="text" id="cpf" class="hidden" placeholder="CPF do Beneficiário" maxlength="14">
+                <input type="text" id="endereco" placeholder="Endereço e Número">
+                <input type="text" id="bairro" placeholder="Bairro">
+                
+                <div id="group-qty" class="qty-container">
+                    <span class="qty-label">Quantidade (Arraste p/ lado):</span>
+                    <div class="qty-scroll" id="qty-scroll">
+                        <div class="qty-btn selected" onclick="setQty(1)">1</div>
+                        <div class="qty-btn" onclick="setQty(2)">2</div>
+                        <div class="qty-btn" onclick="setQty(3)">3</div>
+                        <div class="qty-btn" onclick="setQty(4)">4</div>
+                        <div class="qty-btn" onclick="setQty(5)">5</div>
+                        <div class="qty-btn" onclick="setQty(6)">6</div>
+                        <div class="qty-btn" onclick="setQty(7)">7</div>
+                        <div class="qty-btn" onclick="setQty(8)">8</div>
+                        <div class="qty-btn" onclick="setQty(9)">9</div>
+                        <div class="qty-btn" onclick="setQty(10)">10</div>
+                    </div>
+                </div>
+
+                <select id="pagamento" onchange="atualizarDisplayProduto(); verificarTroco();">
+                    <option value="pix">PIX</option>
+                    <option value="dinheiro">Dinheiro</option>
+                    <option value="debito">Cartão de Débito</option>
+                    <option value="credito">Cartão de Crédito</option>
+                </select>
+
+                <div id="campo-troco" class="hidden">
+                    <input type="number" id="valor-pago" placeholder="Troco para quanto?">
+                </div>
+
+                <button id="btn-action" onclick="executarAcaoPrincipal()">ADICIONAR AO PEDIDO</button>
+            </div>
+            <footer>©️ 2026 @maxwellber_63 | Designer Gráfico Araújo</footer>
+        </div>
+    </div>
+
+    <div class="area-flutuante">
+        <div id="btn-povo-toggle" class="btn-povo-toggle" onclick="alternarModo()">
+            <svg class="circular-text" viewBox="0 0 100 100">
+                <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="transparent"/>
+                <text fill="white" font-size="9"><textPath xlink:href="#circlePath">• CLIQUE AQUI GÁS DO POVO • CLIQUE AQUI </textPath></text>
+            </svg>
+            <div class="inner-circle">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgdjdXJIiOr6Bx6_vy05PfEETcGueSlAVdcXaYG7eu8oXfphImd_pC3cjWULjFWXkWaiJkUeJz5NgOku4bAuDj6SFOEjEKbHwg8Sgo6ghnuoHU0_U1cO6w32NLNNzGclh2gjgKx9YSVpS_4dwMmvRTe7LBTJ5vCz43C72n9_gbDlkS56vdf4ceQGNrnHEQ/s588/IMG_2566.jpeg">
+            </div>
+        </div>
+        <button id="btn-voltar-povo" class="btn-voltar-flutuante hidden" onclick="alternarModo()">Voltar</button>
+    </div>
+
+    <script>
+        let modoGlobal = 'paraiso';
+        let categoriaAtual = 'p13';
+        let quantidadeSelecionada = 1;
+        let carrinho = { itens: [], totalGeral: 0 };
+        
+        const universos = [
+            'var(--bg-nebula)', 
+            'var(--bg-deep-space)', 
+            'var(--bg-galaxy)', 
+            'var(--bg-supernova)'
+        ];
+        let lastBgIndex = -1;
+
+        const produtos = {
+            p13: { base: 140, pix: 132, cartao: 137 },
+            vasilhame: { opcoes: [{l:"Só Vasilhame (R$ 240)",v:240},{l:"Gás Completo (R$ 370)",v:370}] },
+            agua: { opcoes: [{l:"Troca (R$ 16)",v:16},{l:"Só Vasilhame (R$ 55)",v:55},{l:"Completa (R$ 71)",v:71}] }
+        };
+
+        function mudarUniverso() {
+            if (modoGlobal === 'povo') return;
+            let newIndex;
+            do { newIndex = Math.floor(Math.random() * universos.length); } while (newIndex === lastBgIndex);
+            lastBgIndex = newIndex;
+            document.documentElement.style.setProperty('--current-bg', universos[newIndex]);
+        }
+
+        function setQty(n) {
+            quantidadeSelecionada = n;
+            const btns = document.querySelectorAll('.qty-btn');
+            btns.forEach(b => b.classList.remove('selected'));
+            btns[n-1].classList.add('selected');
+            atualizarDisplayProduto();
+        }
+
+        function isLojaAberta() {
+            const agora = new Date();
+            const dia = agora.getDay(), hora = agora.getHours(), tempo = hora * 60 + agora.getMinutes();
+            return (dia >= 1 && dia <= 5 && tempo >= 420 && tempo < 1260) || (dia === 6 && tempo >= 420 && tempo < 1200) || (dia === 0 && tempo >= 420 && tempo < 780);
+        }
+
+        function alternarModo() {
+            if (modoGlobal === 'paraiso') document.getElementById('modal-regras').style.display = 'flex';
+            modoGlobal = (modoGlobal === 'paraiso') ? 'povo' : 'paraiso';
+            
+            document.getElementById('main-title').innerText = modoGlobal === 'povo' ? "Gás do Povo" : "Paraíso Gás";
+            document.getElementById('nav-paraiso').classList.toggle('hidden', modoGlobal === 'povo');
+            document.getElementById('select-tipo').classList.add('hidden');
+            document.getElementById('cpf').classList.toggle('hidden', modoGlobal !== 'povo');
+            document.getElementById('group-qty').classList.toggle('hidden', modoGlobal === 'povo');
+            document.getElementById('banner').classList.toggle('hidden', modoGlobal === 'povo');
+            document.getElementById('btn-action').innerText = modoGlobal === 'povo' ? "ENVIAR PEDIDO" : "ADICIONAR AO PEDIDO";
+            document.getElementById('btn-povo-toggle').classList.toggle('hidden', modoGlobal === 'povo');
+            document.getElementById('btn-voltar-povo').classList.toggle('hidden', modoGlobal !== 'povo');
+            
+            if (modoGlobal === 'povo') {
+                document.documentElement.style.setProperty('--current-bg', 'var(--povo-bg)');
+            } else {
+                mudarUniverso();
+            }
+
+            document.documentElement.style.setProperty('--primary', modoGlobal === 'povo' ? 'var(--povo-primary)' : 'var(--paraiso-primary)');
+            document.documentElement.style.setProperty('--glow', modoGlobal === 'povo' ? 'var(--povo-glow)' : 'var(--paraiso-glow)');
+            
+            atualizarDisplayProduto();
+        }
+
+        function setCategoria(cat) {
+            categoriaAtual = cat;
+            mudarUniverso();
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+            const sel = document.getElementById('select-tipo');
+            if (produtos[cat].opcoes) {
+                sel.classList.remove('hidden');
+                sel.innerHTML = produtos[cat].opcoes.map((o,i) => `<option value="${i}">${o.l}</option>`).join('');
+            } else { sel.classList.add('hidden'); }
+            atualizarDisplayProduto();
+        }
+
+        function atualizarDisplayProduto() {
+            const label = document.getElementById('display-label');
+            const valBox = document.getElementById('display-val');
+            const pag = document.getElementById('pagamento').value;
+            if (modoGlobal === 'povo') {
+                let taxa = (pag === 'pix' || pag === 'dinheiro') ? 20 : 25;
+                valBox.innerText = `R$ ${taxa.toFixed(2)}`;
+                label.innerText = "Taxa de Entrega Social";
+            } else {
+                const p = produtos[categoriaAtual], qtd = quantidadeSelecionada;
+                if (categoriaAtual === 'p13') {
+                    let preco = (pag === 'pix' || pag === 'dinheiro') ? p.pix : p.cartao;
+                    valBox.innerText = `R$ ${(preco * qtd).toFixed(2)}`;
+                    label.innerText = `Valor Normal: R$ ${(p.base * qtd).toFixed(2)}`;
+                } else {
+                    const opt = p.opcoes[document.getElementById('select-tipo').value || 0];
+                    valBox.innerText = `R$ ${(opt.v * qtd).toFixed(2)}`;
+                    label.innerText = "Valor Unitário";
+                }
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0'), m = String(now.getMinutes()).padStart(2, '0'), s = String(now.getSeconds()).padStart(2, '0');
+            const el = document.getElementById('digital-clock');
+            if(el) el.innerText = `⏰ ${h}:${m}:${s}`;
+        }
+
+        function atualizarStatusLoja() {
+            const aberto = isLojaAberta();
+            const dot = document.getElementById('status-dot'), txt = document.getElementById('status-text');
+            if(dot && txt) {
+                dot.className = "status-dot " + (aberto ? "dot-online" : "dot-offline");
+                txt.innerText = aberto ? "Aberto Agora" : "Fechado no Momento";
+                txt.style.color = aberto ? "#00ff88" : "#ff4444";
+            }
+        }
+
+        function mostrarAlertaBoasVindas() {
+            const aberto = isLojaAberta();
+            const alertBox = document.getElementById('temp-alert');
+            if (aberto) {
+                alertBox.innerHTML = "✅ ESTAMOS ABERTOS!<br><span style='font-size: 0.8rem; color: #fff;'>Até às 21:00 hrs</span>";
+                alertBox.className = "alert-open show";
+            } else {
+                alertBox.innerHTML = "🚫 FECHADO!<br><span style='font-size: 0.8rem; color: #ccc;'>Abrimos amanhã às 07:00 hrs</span>";
+                alertBox.className = "alert-closed show";
+            }
+            setTimeout(() => { alertBox.classList.remove('show'); }, 4000);
+        }
+
+        function initSpaceEffect() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 150; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = Math.random() * 3 + 'px';
+                s.style.width = size; s.style.height = size;
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.top = Math.random() * 100 + 'vh';
+                s.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                s.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(s);
+            }
+        }
+
+        function executarAcaoPrincipal() {
+            const nome = document.getElementById('nome').value, end = document.getElementById('endereco').value;
+            if (!nome || !end) { alert("Preencha Nome e Endereço Principal."); return; }
+            if (modoGlobal === 'povo') {
+                if (document.getElementById('cpf').value.length < 11) { alert("CPF Obrigatório."); return; }
+                enviarParaWhatsApp();
+            } else { 
+                adicionarAoCarrinho(); 
+            }
+        }
+
+        function adicionarAoCarrinho() {
+            const p = produtos[categoriaAtual], pag = document.getElementById('pagamento').value;
+            const qtd = quantidadeSelecionada;
+            const endOriginal = document.getElementById('endereco').value;
+            const bairroOriginal = document.getElementById('bairro').value;
+            
+            let item = { id: Date.now(), qtd: qtd, endereco: `${endOriginal} - ${bairroOriginal}` };
+            
+            if (categoriaAtual === 'p13') { 
+                item.nome = "Gás P13"; item.preco = (pag==='pix'||pag==='dinheiro') ? p.pix : p.cartao; 
+            } else { 
+                const opt = p.opcoes[document.getElementById('select-tipo').value || 0]; 
+                item.nome = opt.l.split(' (')[0]; item.preco = opt.v; 
+            }
+            carrinho.itens.push(item); 
+            abrirCarrinho();
+        }
+
+        function abrirCarrinho() {
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = ""; let total = 0;
+            carrinho.itens.forEach(i => {
+                total += (i.preco * i.qtd);
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <div><b>${i.nome}</b><br><small>${i.qtd}x R$ ${i.preco.toFixed(2)}</small></div>
+                            <button onclick="removerItem(${i.id})" style="background:#ff4444; border:none; padding:8px 12px; border-radius:10px; color:#fff; font-weight:bold; cursor:pointer;">X</button>
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--primary); margin-top:5px;">Entregar em:</div>
+                        <input type="text" value="${i.endereco}" onchange="atualizarEnderecoItem(${i.id}, this.value)" 
+                               style="font-size:0.75rem; padding:8px; border-radius:8px; margin-top:2px;" 
+                               placeholder="Endereço para este item">
+                    </div>`;
+            });
+            carrinho.totalGeral = total;
+            document.getElementById('summary-total-val').innerText = `R$ ${total.toFixed(2)}`;
+            document.getElementById('cart-modal').style.display = 'block';
+        }
+
+        function atualizarEnderecoItem(id, novoEnd) {
+            const item = carrinho.itens.find(i => i.id === id);
+            if(item) item.endereco = novoEnd;
+        }
+
+        function removerItem(id) { 
+            carrinho.itens = carrinho.itens.filter(i => i.id !== id); 
+            if (carrinho.itens.length === 0) fecharCarrinho(); 
+            else abrirCarrinho(); 
+        }
+
+        function fecharCarrinho() { document.getElementById('cart-modal').style.display = 'none'; mudarUniverso(); }
+        function fecharAlerta() { document.getElementById('modal-regras').style.display = 'none'; }
+        function verificarTroco() { document.getElementById('campo-troco').classList.toggle('hidden', document.getElementById('pagamento').value !== 'dinheiro'); }
+
+        function enviarParaWhatsApp() {
+            const nome = document.getElementById('nome').value, pag = document.getElementById('pagamento').value.toUpperCase(), troco = document.getElementById('valor-pago').value;
+            let texto = `*PEDIDO - ${modoGlobal === 'povo' ? 'GÁS DO POVO' : 'PARAÍSO GÁS'}*\n`;
+            texto += `👤 Cliente: ${nome}\n`;
+            
+            if(modoGlobal === 'povo') {
+                const end = document.getElementById('endereco').value, bairro = document.getElementById('bairro').value;
+                let taxa = (pag === 'PIX' || pag === 'DINHEIRO') ? 20 : 25;
+                texto += `📍 End: ${end}\n🏘️ Bairro: ${bairro}\n`;
+                texto += `🆔 CPF: ${document.getElementById('cpf').value}\n💳 Pagamento: ${pag}\n🔥 Item: Gás do Povo (Taxa R$ ${taxa.toFixed(2)})\n💰 *TOTAL: R$ ${taxa.toFixed(2)}*`;
+            } else {
+                texto += `💳 Pagamento: ${pag}\n`; 
+                if(pag === 'DINHEIRO' && troco) texto += `💵 Troco para: R$ ${troco}\n`;
+                texto += `\n📦 *ITENS E ENTREGAS:*\n`; 
+                carrinho.itens.forEach(i => {
+                    texto += `• ${i.nome} (${i.qtd}x): R$ ${(i.preco*i.qtd).toFixed(2)}\n  🚚 Entrega: ${i.endereco}\n`;
+                });
+                texto += `\n💰 *TOTAL DO PEDIDO: R$ ${carrinho.totalGeral.toFixed(2)}*`;
+            }
+            window.location.href = "https://wa.me/5563984140501?text=" + encodeURIComponent(texto);
+        }
+
+        window.onload = () => {
+            mudarUniverso();
+            initSpaceEffect();
+            atualizarStatusLoja();
+            setTimeout(() => { 
+                const splash = document.getElementById('splash-screen');
+                if(splash) { 
+                    splash.style.opacity = '0'; 
+                    setTimeout(()=> { splash.style.display='none'; mostrarAlertaBoasVindas(); }, 800); 
+                }
+            }, 3000);
+            setInterval(atualizarStatusLoja, 30000);
+            setInterval(updateClock, 1000);
+            updateClock();
+        };
+    </script>
+</body>
+</html>
